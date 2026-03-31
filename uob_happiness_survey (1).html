@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UoB Student Happiness Survey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#FAF7F2;--text:#1C1917;--accent:#C17B3E;--accent-light:#F5E8D8;--muted:#78716C;--border:#E7DDD3;--card:#FFFFFF;--sel-bg:#1C1917;--sel-text:#FAF7F2;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    .prog-track{position:fixed;top:0;left:0;right:0;height:3px;background:var(--border);z-index:100;}
+    .prog-fill{height:100%;background:var(--accent);transition:width .4s ease;width:0%;}
+    header{position:fixed;top:3px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:var(--bg);z-index:99;}
+    .h-brand{font-family:'Playfair Display',serif;font-size:13px;color:var(--muted);letter-spacing:.04em;}
+    .h-counter{font-size:13px;color:var(--muted);font-weight:300;}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:88px 24px 48px;}
+    .screen{width:100%;max-width:620px;animation:fadeUp .38s ease both;}
+    .screen.hidden{display:none;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .tag{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+    .welcome-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin-bottom:18px;}
+    .welcome-title em{font-style:italic;color:var(--accent);}
+    .welcome-body{font-size:15px;line-height:1.75;color:var(--muted);margin-bottom:28px;}
+    .consent-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:24px;}
+    .consent-box h3{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+    .consent-box ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+    .consent-box li{font-size:13px;display:flex;gap:10px;align-items:flex-start;}
+    .consent-box li::before{content:'--';color:var(--accent);flex-shrink:0;margin-top:1px;}
+    .field-label{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.04em;margin-bottom:8px;display:block;}
+    .email-input{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s;margin-bottom:6px;}
+    .email-input:focus{border-color:var(--accent);}
+    .field-error{font-size:12px;color:#DC2626;margin-bottom:20px;display:none;}
+    .check-row{display:flex;gap:12px;align-items:flex-start;margin:20px 0 28px;cursor:pointer;}
+    .check-row input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex-shrink:0;}
+    .check-row span{font-size:13px;color:var(--muted);line-height:1.55;}
+    .q-section{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+    .q-num{font-size:12px;color:var(--muted);margin-bottom:8px;}
+    .q-text{font-family:'Playfair Display',serif;font-size:clamp(20px,3.2vw,28px);line-height:1.35;margin-bottom:8px;}
+    .q-hint{font-size:13px;color:var(--muted);margin-bottom:28px;font-style:italic;}
+    .opts{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;}
+    .opt{display:flex;align-items:center;gap:13px;padding:13px 17px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .18s;background:var(--card);font-size:15px;}
+    .opt:hover{border-color:var(--accent);background:var(--accent-light);}
+    .opt.sel{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-text);}
+    .opt-key{width:27px;height:27px;border-radius:6px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;transition:all .18s;}
+    .opt.sel .opt-key{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.7);}
+    .likert-wrap{margin-bottom:28px;}
+    .likert-row{display:flex;gap:8px;}
+    .lik{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
+    .lik-circle{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;transition:all .18s;background:var(--card);}
+    .lik:hover .lik-circle{border-color:var(--accent);background:var(--accent-light);}
+    .lik.sel .lik-circle{background:var(--sel-bg);border-color:var(--sel-bg);color:white;}
+    .lik-lbl{font-size:10px;color:var(--muted);text-align:center;line-height:1.3;}
+    .slider-wrap{margin-bottom:28px;}
+    .slider-num{font-family:'Playfair Display',serif;font-size:56px;line-height:1;margin-bottom:14px;}
+    .slider-num sub{font-size:22px;color:var(--muted);font-family:'DM Sans',sans-serif;}
+    input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:4px;}
+    .slider-ends{display:flex;justify-content:space-between;margin-top:7px;font-size:12px;color:var(--muted);}
+    .btn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;}
+    .btn-next{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;background:var(--text);color:var(--bg);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;}
+    .btn-next:hover{background:var(--accent);transform:translateY(-1px);}
+    .btn-next:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+    .btn-back{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;padding:8px 0;transition:color .2s;}
+    .btn-back:hover{color:var(--text);}
+    .enter-hint{font-size:11px;color:var(--muted);margin-top:10px;}
+    .enter-hint kbd{background:var(--border);border-radius:4px;padding:2px 6px;font-size:10px;}
+    .ty-icon{width:60px;height:60px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:22px;}
+    .ty-title{font-family:'Playfair Display',serif;font-size:clamp(26px,4.5vw,38px);line-height:1.2;margin-bottom:16px;}
+    .ty-body{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:28px;}
+    .rule{width:36px;height:2px;background:var(--accent);margin-bottom:24px;}
+    .wellbeing-note{font-size:13px;color:var(--muted);line-height:1.6;}
+    .wellbeing-note strong{color:var(--text);}
+    @media(max-width:480px){header{padding:14px 18px;}.lik-circle{width:38px;height:38px;}}
+  </style>
+</head>
+<body>
+<div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+<header>
+  <span class="h-brand">UoB Happiness Study 2026</span>
+  <span class="h-counter" id="hctr">Introduction</span>
+</header>
+<div class="wrap">
+
+  <div class="screen" id="s-welcome">
+    <div class="tag">University of Birmingham - AES Group Project</div>
+    <h1 class="welcome-title">What makes a UoB student <em>happy?</em></h1>
+    <p class="welcome-body">This survey is part of an Applied Economics and Statistics research project investigating the determinants of student wellbeing across the University of Birmingham. It takes about 5 to 7 minutes.</p>
+    <div class="consent-box">
+      <h3>Participant Information</h3>
+      <ul>
+        <li>Your responses are fully anonymous and confidential</li>
+        <li>Data is used solely for academic research purposes</li>
+        <li>You may stop at any time without consequence</li>
+        <li>No personally identifiable data will be stored or shared</li>
+      </ul>
+    </div>
+    <label class="field-label" for="emailFld">UoB student email (to verify student status)</label>
+    <input type="email" class="email-input" id="emailFld" placeholder="abc123@student.bham.ac.uk">
+    <div class="field-error" id="emailErr">Please enter a valid UoB email ending in @student.bham.ac.uk</div>
+    <label class="check-row">
+      <input type="checkbox" id="consentBox">
+      <span>I have read the participant information above and I consent to take part in this study.</span>
+    </label>
+    <button class="btn-next" id="startBtn" disabled onclick="start()">Begin Survey</button>
+  </div>
+
+  <div id="qWrap"></div>
+
+  <div class="screen hidden" id="s-ty">
+    <div class="ty-icon">*</div>
+    <div class="tag">Complete</div>
+    <h2 class="ty-title">Thank you for your response.</h2>
+    <p class="ty-body">Your input contributes to research on student wellbeing at the University of Birmingham. Results will be analysed as part of our AES module project. We genuinely appreciate your time.</p>
+    <div class="rule"></div>
+    <p class="wellbeing-note">If you are struggling with your wellbeing, UoB free counselling is available at <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9fecebeafbfaf1ebe8faf3f3fdfaf6f1f8dffcf0f1ebfefcebecb1fdf7fef2b1fefcb1eaf4">[email&#160;protected]</a></strong></p>
+  </div>
+
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbw2Ip7dEKa_wn3275xmj4tKNLNnxMvvnXUo4QC-E-FMLZhJCefXKPmDZZsIZMJdu1I/exec';
+
+var SECTIONS = [
+  'About You','About You','About You','About You','About You',
+  'Overall Happiness','Overall Happiness',
+  'Social Life','Social Life','Social Life',
+  'Financial Wellbeing','Financial Wellbeing',
+  'Sleep and Health','Sleep and Health','Sleep and Health',
+  'Purpose and Future','Purpose and Future','Purpose and Future',
+  'Academic Life','Academic Life'
+];
+
+var Qs = [
+  {t:'choice',q:'What year of study are you in?',opts:['1st Year Undergraduate','2nd Year Undergraduate','3rd Year Undergraduate','4th Year +','Postgraduate Taught','Postgraduate Research']},
+  {t:'choice',q:'Which faculty are you in?',opts:['Business School','Arts and Law','Engineering and Physical Sciences','Life and Environmental Sciences','Medical and Dental Sciences','Social Sciences']},
+  {t:'choice',q:'How do you identify your gender?',opts:['Male','Female','Non-binary','Prefer not to say']},
+  {t:'choice',q:'Where are you currently living?',opts:['University accommodation on-campus','Private rented living alone','Private rented with others','Living with family','Other']},
+  {t:'choice',q:'What is your student status?',opts:['UK Home student','International student EU','International student Non-EU']},
+  {t:'likert',q:'Overall, how happy do you feel with your life right now?',hint:'1 = Not at all happy   5 = Extremely happy',lbls:['Not at all','','Neutral','','Extremely']},
+  {t:'likert',q:'How satisfied are you with your university experience overall?',hint:'1 = Very dissatisfied   5 = Very satisfied',lbls:['Very dissatisfied','','Neutral','','Very satisfied']},
+  {t:'likert',q:'How often do you feel lonely?',hint:'1 = Never   5 = Very frequently',lbls:['Never','','Sometimes','','Very often']},
+  {t:'likert',q:'How satisfied are you with your social life at UoB?',hint:'1 = Very dissatisfied   5 = Very satisfied',lbls:['Very dissatisfied','','Neutral','','Very satisfied']},
+  {t:'likert',q:'I have people I can talk to when I am struggling.',hint:'1 = Strongly disagree   5 = Strongly agree',lbls:['Strongly disagree','','Neutral','','Strongly agree']},
+  {t:'likert',q:'Financial stress negatively affects my happiness.',hint:'1 = Strongly disagree   5 = Strongly agree',lbls:['Strongly disagree','','Neutral','','Strongly agree']},
+  {t:'choice',q:'My financial situation limits my ability to enjoy university life.',opts:['Yes significantly','Somewhat','Not really','Not at all']},
+  {t:'slider',q:'On average, how many hours of sleep do you get per night?',min:3,max:12,def:7,unit:'hrs'},
+  {t:'choice',q:'How would you rate your current physical health?',opts:['Poor','Fair','Good','Very Good','Excellent']},
+  {t:'choice',q:'How many times per week do you exercise for 30 or more minutes?',opts:['Never','1 to 2 times','3 to 4 times','5 or more times']},
+  {t:'likert',q:'I feel a clear sense of purpose or direction in my life.',hint:'1 = Strongly disagree   5 = Strongly agree',lbls:['Strongly disagree','','Neutral','','Strongly agree']},
+  {t:'likert',q:'I feel anxious about my future after graduation.',hint:'1 = Not at all anxious   5 = Extremely anxious',lbls:['Not at all','','Somewhat','','Extremely']},
+  {t:'likert',q:'My university experience feels meaningful and worthwhile.',hint:'1 = Strongly disagree   5 = Strongly agree',lbls:['Strongly disagree','','Neutral','','Strongly agree']},
+  {t:'likert',q:'How stressed do you feel about your academic workload?',hint:'1 = Not stressed at all   5 = Extremely stressed',lbls:['Not stressed','','Moderately','','Extremely']},
+  {t:'likert',q:'Academic pressure has a negative impact on my overall happiness.',hint:'1 = Strongly disagree   5 = Strongly agree',lbls:['Strongly disagree','','Neutral','','Strongly agree']}
+];
+
+var LABELS = [
+  ['1st Year UG','2nd Year UG','3rd Year UG','4th Year+','PG Taught','PG Research'],
+  ['Business','Arts and Law','Eng Phys Sci','Life Env Sci','Medical Dental','Social Sciences'],
+  ['Male','Female','Non-binary','Prefer not to say'],
+  ['On-campus','Private alone','Private with others','With family','Other'],
+  ['UK Home','EU International','Non-EU International'],
+  null,null,null,null,null,null,
+  ['Yes significantly','Somewhat','Not really','Not at all'],
+  null,
+  ['Poor','Fair','Good','Very Good','Excellent'],
+  ['Never','1-2x per week','3-4x per week','5+ per week'],
+  null,null,null,null,null
+];
+
+var cur = 0;
+var ANS = new Array(Qs.length).fill(null);
+var N = Qs.length;
+var KEYS = ['A','B','C','D','E','F'];
+
+document.getElementById('emailFld').addEventListener('input', validate);
+document.getElementById('consentBox').addEventListener('change', validate);
+
+function validate() {
+  var email = document.getElementById('emailFld').value.toLowerCase();
+  var ok = email.endsWith('@student.bham.ac.uk');
+  document.getElementById('startBtn').disabled = !(ok && document.getElementById('consentBox').checked);
+}
+
+function start() {
+  var email = document.getElementById('emailFld').value.toLowerCase();
+  if (!email.endsWith('@student.bham.ac.uk')) {
+    document.getElementById('emailErr').style.display = 'block'; return;
+  }
+  document.getElementById('s-welcome').classList.add('hidden');
+  renderQ(0);
+}
+
+function renderQ(i) {
+  cur = i;
+  var q = Qs[i];
+  var wrap = document.getElementById('qWrap');
+  var old = document.getElementById('cq');
+  if (old) old.remove();
+
+  var div = document.createElement('div');
+  div.className = 'screen';
+  div.id = 'cq';
+
+  var body = '';
+  if (q.t === 'choice') {
+    body = '<div class="opts">';
+    for (var j = 0; j < q.opts.length; j++) {
+      body += '<div class="opt' + (ANS[i]===j?' sel':'') + '" onclick="pickChoice(' + i + ',' + j + ',this)">';
+      body += '<div class="opt-key">' + KEYS[j] + '</div><span>' + q.opts[j] + '</span></div>';
+    }
+    body += '</div>';
+  } else if (q.t === 'likert') {
+    body = '<div class="likert-wrap"><div class="likert-row">';
+    for (var v = 1; v <= 5; v++) {
+      body += '<div class="lik' + (ANS[i]===v?' sel':'') + '" onclick="pickLikert(' + i + ',' + v + ',this)">';
+      body += '<div class="lik-circle">' + v + '</div>';
+      body += '<div class="lik-lbl">' + q.lbls[v-1] + '</div></div>';
+    }
+    body += '</div></div>';
+  } else {
+    var val = ANS[i] !== null ? ANS[i] : q.def;
+    if (ANS[i] === null) ANS[i] = q.def;
+    body = '<div class="slider-wrap">' +
+      '<div class="slider-num" id="snum">' + val + '<sub> ' + q.unit + '</sub></div>' +
+      '<input type="range" min="' + q.min + '" max="' + q.max + '" value="' + val + '" oninput="moveSlider(' + i + ',this.value)">' +
+      '<div class="slider-ends"><span>' + q.min + ' hrs</span><span>' + q.max + ' hrs</span></div>' +
+      '</div>';
+  }
+
+  var backBtn = i > 0 ? '<button class="btn-back" onclick="goBack()">Back</button>' : '<div></div>';
+  var nextLabel = i === N-1 ? 'Submit' : 'Next';
+  var disabled = ANS[i] === null ? 'disabled' : '';
+
+  div.innerHTML =
+    '<div class="q-section">' + SECTIONS[i] + '</div>' +
+    '<div class="q-num">Question ' + (i+1) + ' of ' + N + '</div>' +
+    '<h2 class="q-text">' + q.q + '</h2>' +
+    (q.hint ? '<p class="q-hint">' + q.hint + '</p>' : '') +
+    body +
+    '<div class="btn-row">' + backBtn +
+    '<div><button class="btn-next" id="nBtn" onclick="goNext()" ' + disabled + '>' + nextLabel + '</button>' +
+    '<div class="enter-hint">Press <kbd>Enter</kbd></div></div></div>';
+
+  wrap.appendChild(div);
+  setProgress(i);
+}
+
+function setProgress(i) {
+  document.getElementById('prog').style.width = (i / N * 100) + '%';
+  document.getElementById('hctr').textContent = (i+1) + ' / ' + N;
+}
+
+function refreshBtn() {
+  var b = document.getElementById('nBtn');
+  if (b) b.disabled = ANS[cur] === null;
+}
+
+function pickChoice(qi, oi, el) {
+  ANS[qi] = oi;
+  var all = document.querySelectorAll('.opt');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('sel');
+  el.classList.add('sel');
+  refreshBtn();
+  setTimeout(goNext, 380);
+}
+
+function pickLikert(qi, v, el) {
+  ANS[qi] = v;
+  var all = document.querySelectorAll('.lik');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('sel');
+  el.classList.add('sel');
+  refreshBtn();
+  setTimeout(goNext, 380);
+}
+
+function moveSlider(qi, v) {
+  ANS[qi] = parseInt(v);
+  var snum = document.getElementById('snum');
+  if (snum) snum.innerHTML = v + '<sub> hrs</sub>';
+  refreshBtn();
+}
+
+function goNext() {
+  if (ANS[cur] === null) return;
+  if (cur < N-1) { renderQ(cur + 1); }
+  else { submitSurvey(); }
+}
+
+function goBack() {
+  if (cur > 0) renderQ(cur - 1);
+}
+
+function buildRow() {
+  var row = { timestamp: new Date().toISOString() };
+  for (var i = 0; i < Qs.length; i++) {
+    var q = Qs[i];
+    var key = 'Q' + (i+1) + '_' + SECTIONS[i].replace(/\s+and\s+/gi,'_').replace(/\s+/g,'_');
+    var val = ANS[i];
+    if (q.t === 'choice' && LABELS[i] && val !== null) val = LABELS[i][val];
+    row[key] = val;
+  }
+  return row;
+}
+
+function submitSurvey() {
+  document.getElementById('qWrap').style.display = 'none';
+  document.getElementById('s-ty').classList.remove('hidden');
+  document.getElementById('prog').style.width = '100%';
+  document.getElementById('hctr').textContent = 'Complete';
+
+  if (SHEET_URL === 'YOUR_APPS_SCRIPT_URL_HERE') return;
+
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.st
